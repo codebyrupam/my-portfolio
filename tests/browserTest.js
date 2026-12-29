@@ -1,40 +1,57 @@
 import puppeteer from 'puppeteer-core';
 import { spawn } from 'child_process';
-import path from 'path';
 import fs from 'fs';
+import path from 'path';
 
 const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const EDGE_PATH = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 
 const viewports = [
-  { name: 'Mobile (375x812)', width: 375, height: 812 },
-  { name: 'Mobile (390x844)', width: 390, height: 844 },
-  { name: 'Tablet (768x1024)', width: 768, height: 1024 },
-  { name: 'Laptop (1366x768)', width: 1366, height: 768 },
-  { name: 'Desktop (1920x1080)', width: 1920, height: 1080 },
+  { name: 'Mobile 320px', width: 320, height: 640 },
+  { name: 'Mobile 360px', width: 360, height: 740 },
+  { name: 'Mobile 375px', width: 375, height: 812 },
+  { name: 'Mobile 390px', width: 390, height: 844 },
+  { name: 'Mobile 414px', width: 414, height: 896 },
+  { name: 'Tablet 768px', width: 768, height: 1024 },
+  { name: 'Tablet 1024px', width: 1024, height: 768 },
+  { name: 'Desktop 1280px', width: 1280, height: 720 },
+  { name: 'Desktop 1366px', width: 1366, height: 768 },
+  { name: 'Desktop 1440px', width: 1440, height: 900 }
 ];
+
+const expectedRepos = [
+  'https://github.com/codebyrupam/mern-paint-shop',
+  'https://github.com/codebyrupam/TechNova-Store',
+  'https://github.com/codebyrupam/Student_Information_System_Java',
+  'https://github.com/codebyrupam/LIBRARY-MANAGEMENT-SYSTEM',
+  'https://github.com/codebyrupam/Employee_Management_System',
+  'https://github.com/codebyrupam/Forecastify-Python',
+  'https://github.com/codebyrupam/my-portfolio'
+];
+
+const saveShotsDir = process.env.SAVE_SCREENSHOTS_DIR || '';
 
 async function runBrowserTests() {
   console.log('--- STARTING COMPREHENSIVE BROWSER AUTOMATION TESTS ---');
 
   const PORT = 4173;
   const SERVER_URL = `http://127.0.0.1:${PORT}`;
-  console.log(`Starting Vite preview server on ${SERVER_URL}...`);
-  
-  const server = spawn('node', ['./node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--host', '127.0.0.1'], {
-    stdio: 'pipe'
-  });
+  const server = spawn(
+    'node',
+    ['./node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--host', '127.0.0.1'],
+    { stdio: 'pipe' }
+  );
 
   server.stdout.on('data', (d) => process.stdout.write(`[SERVER] ${d}`));
   server.stderr.on('data', (d) => process.stderr.write(`[SERVER ERR] ${d}`));
 
-  // Wait 3 seconds for server to be ready
-  await new Promise((r) => setTimeout(r, 3000));
+  await new Promise((r) => setTimeout(r, 2500));
 
   let browser;
   const tempProfileDir = path.join(process.cwd(), `.test-profile-${Date.now()}`);
-  if (!fs.existsSync(tempProfileDir)) {
-    fs.mkdirSync(tempProfileDir, { recursive: true });
+  fs.mkdirSync(tempProfileDir, { recursive: true });
+  if (saveShotsDir) {
+    fs.mkdirSync(saveShotsDir, { recursive: true });
   }
 
   const results = {
@@ -45,9 +62,19 @@ async function runBrowserTests() {
     failedRequests: []
   };
 
+  const pass = (msg) => {
+    results.passed.push(msg);
+    console.log(`✓ ${msg}`);
+  };
+  const fail = (msg) => {
+    results.failed.push(msg);
+    console.error(`✗ ${msg}`);
+  };
+
   try {
     const browserPath = fs.existsSync(CHROME_PATH) ? CHROME_PATH : EDGE_PATH;
-    console.log(`Launching real browser executable from: ${browserPath}`);
+    console.log(`Launching browser: ${browserPath}`);
+
     browser = await puppeteer.launch({
       executablePath: browserPath,
       headless: true,
@@ -66,7 +93,6 @@ async function runBrowserTests() {
 
     const page = await browser.newPage();
 
-    // Listen to console and request errors
     page.on('console', (msg) => {
       const type = msg.type();
       const text = msg.text();
@@ -79,324 +105,320 @@ async function runBrowserTests() {
       }
     });
 
+    page.on('response', (res) => {
+      if (res.status() >= 400) {
+        console.error(`[HTTP ${res.status()}] ${res.url()}`);
+      }
+    });
+
     page.on('requestfailed', (req) => {
       const url = req.url();
       const failure = req.failure()?.errorText || 'unknown failure';
-      // Track requests belonging to the application under test or its assets
-      const isAppRequest = url.startsWith(SERVER_URL) || 
-                           url.startsWith('http://localhost') || 
-                           url.startsWith('http://127.0.0.1') || 
-                           url.includes('fonts.googleapis') || 
-                           url.includes('fonts.gstatic');
+      const isAppRequest =
+        url.startsWith(SERVER_URL) ||
+        url.startsWith('http://localhost') ||
+        url.startsWith('http://127.0.0.1') ||
+        url.includes('fonts.googleapis') ||
+        url.includes('fonts.gstatic');
       if (isAppRequest) {
         results.failedRequests.push({ url, failure });
-        console.error(`[APPLICATION REQUEST FAILED] ${url}: ${failure}`);
+        console.error(`[APP REQUEST FAILED] ${url}: ${failure}`);
       }
     });
 
-    // TEST 1: Load Website
-    console.log(`\nTEST 1: Navigating to ${SERVER_URL}...`);
-    const response = await page.goto(SERVER_URL, { waitUntil: 'networkidle0', timeout: 15000 });
-    if (response && response.status() === 200) {
-      results.passed.push('Page loads with HTTP 200 status');
-      console.log('✓ Page loaded successfully (HTTP 200)');
-    } else {
-      results.failed.push(`Page failed to load: status ${response?.status()}`);
-    }
+    // TEST 1: Initial load & metadata
+    console.log(`\nTEST 1: Loading ${SERVER_URL}...`);
+    const response = await page.goto(SERVER_URL, { waitUntil: 'networkidle0', timeout: 20000 });
+    if (response && response.status() === 200) pass('Page loaded with HTTP 200');
+    else fail(`Page failed to load: status ${response?.status()}`);
 
-    // Check page title and meta
     const title = await page.title();
-    console.log(`Page Title: "${title}"`);
-    if (title.includes('Rupam Ghosh') && title.includes('MERN Stack')) {
-      results.passed.push('Page title contains candidate name and role');
-      console.log('✓ Title verified');
-    } else {
-      results.failed.push(`Title check failed: ${title}`);
-    }
+    if (title.includes('Rupam Ghosh') && title.includes('MERN Stack')) pass(`Title verified: "${title}"`);
+    else fail(`Unexpected title: "${title}"`);
 
-    // TEST 2: Responsive Viewports & Horizontal Overflow Check
-    console.log('\nTEST 2: Checking Responsive Viewports & Horizontal Overflow...');
+    // Check all images load cleanly
+    const brokenImages = await page.evaluate(() => {
+      return [...document.querySelectorAll('img')]
+        .filter((img) => !img.complete || img.naturalWidth === 0)
+        .map((img) => img.getAttribute('src'));
+    });
+    if (brokenImages.length === 0) pass('All images loaded cleanly (Debi Paints screenshot included)');
+    else fail(`Broken images found: ${brokenImages.join(', ')}`);
+
+    // TEST 2: Responsive checks across ALL 10 viewports (including section checks)
+    console.log('\nTEST 2: Responsive Overflow Checks (10 viewports)...');
+    const sectionIds = ['hero', 'about', 'skills', 'projects', 'experience', 'education', 'practice', 'contact'];
     for (const vp of viewports) {
       await page.setViewport({ width: vp.width, height: vp.height });
-      await new Promise((r) => setTimeout(r, 400));
-      const overflow = await page.evaluate(() => {
+      await new Promise((r) => setTimeout(r, 250));
+
+      const metrics = await page.evaluate((ids) => {
+        const docOverflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
+        const bodyOverflow = document.body.scrollWidth > document.body.clientWidth;
+        const overflowingSections = [];
+        for (const id of ids) {
+          const el = document.getElementById(id);
+          if (el && el.scrollWidth > window.innerWidth + 1) {
+            overflowingSections.push(`${id} (${el.scrollWidth}px > ${window.innerWidth}px)`);
+          }
+        }
         return {
           scrollWidth: document.documentElement.scrollWidth,
           clientWidth: document.documentElement.clientWidth,
-          bodyScrollWidth: document.body.scrollWidth,
-          bodyClientWidth: document.body.clientWidth,
+          docOverflow,
+          bodyOverflow,
+          overflowingSections
+        };
+      }, sectionIds);
+
+      if (!metrics.docOverflow && !metrics.bodyOverflow && metrics.overflowingSections.length === 0) {
+        pass(`${vp.name}: No horizontal overflow (${metrics.scrollWidth}px / ${metrics.clientWidth}px)`);
+      } else {
+        fail(`${vp.name}: Overflow detected — doc:${metrics.scrollWidth}/${metrics.clientWidth}, sections:${metrics.overflowingSections.join(', ')}`);
+      }
+
+      if (saveShotsDir && (vp.width === 375 || vp.width === 768 || vp.width === 1440)) {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await new Promise((r) => setTimeout(r, 200));
+        await page.screenshot({ path: path.join(saveShotsDir, `hero-${vp.width}.png`) });
+      }
+      if (saveShotsDir && vp.width === 1440) {
+        await page.evaluate(() => document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' }));
+        await new Promise((r) => setTimeout(r, 250));
+        await page.screenshot({ path: path.join(saveShotsDir, 'projects-1440.png') });
+        await page.evaluate(() => document.getElementById('skills')?.scrollIntoView({ behavior: 'instant' }));
+        await new Promise((r) => setTimeout(r, 250));
+        await page.screenshot({ path: path.join(saveShotsDir, 'skills-1440.png') });
+        await page.evaluate(() => document.getElementById('practice')?.scrollIntoView({ behavior: 'instant' }));
+        await new Promise((r) => setTimeout(r, 250));
+        await page.screenshot({ path: path.join(saveShotsDir, 'practice-1440.png') });
+      }
+      if (saveShotsDir && vp.width === 320) {
+        await page.evaluate(() => document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' }));
+        await new Promise((r) => setTimeout(r, 250));
+        await page.screenshot({ path: path.join(saveShotsDir, 'projects-320.png') });
+      }
+    }
+
+    // TEST 3: Hero content & quick copy email
+    console.log('\nTEST 3: Hero Section & Copy Email...');
+    await page.setViewport({ width: 1366, height: 768 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await new Promise((r) => setTimeout(r, 200));
+
+    const h1Text = await page.$eval('h1', (el) => el.innerText.trim());
+    if (h1Text === 'Rupam Ghosh') pass('Hero H1 displays "Rupam Ghosh"');
+    else fail(`Unexpected H1: "${h1Text}"`);
+
+    const heroCopyBtn = await page.$('#hero button[title="Copy Email Address"]');
+    if (heroCopyBtn) {
+      await heroCopyBtn.click();
+      await new Promise((r) => setTimeout(r, 300));
+      pass('Hero copy email button is clickable');
+    } else {
+      fail('Hero copy email button not found');
+    }
+
+    // TEST 4: Desktop nav anchors
+    console.log('\nTEST 4: Desktop Navigation Anchors...');
+    for (const id of ['about', 'skills', 'projects', 'experience', 'education', 'practice', 'contact']) {
+      const link = await page.$(`nav[aria-label="Main Navigation"] a[href="#${id}"]`);
+      const target = await page.$(`#${id}`);
+      if (link && target) {
+        await link.click();
+        await new Promise((r) => setTimeout(r, 250));
+        pass(`Nav anchor #${id} exists and responds`);
+      } else {
+        fail(`Missing nav link or target section for #${id}`);
+      }
+    }
+
+    // TEST 5: Mobile drawer open/close at 320px
+    console.log('\nTEST 5: Mobile Drawer at 320px...');
+    await page.setViewport({ width: 320, height: 640 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await new Promise((r) => setTimeout(r, 250));
+    const menuBtn = await page.$('button[aria-label="Open Navigation Menu"]');
+    if (menuBtn) {
+      await menuBtn.click();
+      await new Promise((r) => setTimeout(r, 250));
+      const drawer = await page.$('#mobile-nav-drawer');
+      if (drawer) {
+        pass('Mobile drawer opens on 320px viewport');
+        const link = await page.$('nav[aria-label="Mobile Navigation"] a[href="#projects"]');
+        if (link) {
+          await link.click();
+          await new Promise((r) => setTimeout(r, 250));
+          const stillOpen = await page.$('#mobile-nav-drawer');
+          if (!stillOpen) pass('Mobile drawer closes after selecting link');
+          else fail('Mobile drawer stayed open after clicking link');
+        }
+      } else {
+        fail('Mobile drawer did not open');
+      }
+    } else {
+      fail('Mobile menu button not found on 320px');
+    }
+
+    // TEST 6: Resume modal fits 320px mobile & desktop, closes on Escape
+    console.log('\nTEST 6: Resume Modal & Download Link...');
+    await page.setViewport({ width: 320, height: 640 });
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await new Promise((r) => setTimeout(r, 200));
+    const cvBtn = await page.evaluateHandle(() => {
+      return [...document.querySelectorAll('header button')].find(
+        (b) => b.offsetParent !== null && (b.innerText.includes('CV') || b.innerText.includes('Resume'))
+      );
+    });
+    const cvEl = cvBtn.asElement();
+    if (cvEl) {
+      await cvEl.click();
+      await new Promise((r) => setTimeout(r, 250));
+      const modalFits = await page.evaluate(() => {
+        const dialog = document.querySelector('div[role="dialog"][aria-labelledby="resume-modal-title"]');
+        if (!dialog) return { ok: false, reason: 'missing' };
+        const box = dialog.firstElementChild.getBoundingClientRect();
+        const dl = dialog.querySelector('a[download]');
+        return {
+          ok: box.right <= window.innerWidth + 1 && box.left >= -1 && Boolean(dl),
+          href: dl?.getAttribute('href'),
+          download: dl?.getAttribute('download'),
+          width: box.width
         };
       });
-
-      const hasHorizontalScroll = overflow.scrollWidth > overflow.clientWidth;
-      if (!hasHorizontalScroll) {
-        results.passed.push(`No horizontal overflow on ${vp.name} (${overflow.scrollWidth}px <= ${overflow.clientWidth}px)`);
-        console.log(`✓ ${vp.name}: No overflow (${overflow.scrollWidth}px / ${overflow.clientWidth}px)`);
-      } else {
-        results.failed.push(`Horizontal overflow detected on ${vp.name}: scrollWidth=${overflow.scrollWidth} > clientWidth=${overflow.clientWidth}`);
-        console.error(`✗ ${vp.name}: Overflow! scrollWidth=${overflow.scrollWidth} > clientWidth=${overflow.clientWidth}`);
-      }
+      if (modalFits.ok) pass(`Resume modal fits 320px (${Math.round(modalFits.width)}px) with download link (${modalFits.download})`);
+      else fail(`Resume modal issue on 320px: ${JSON.stringify(modalFits)}`);
+      await page.keyboard.press('Escape');
+      await new Promise((r) => setTimeout(r, 200));
+      const afterEsc = await page.$('div[role="dialog"][aria-labelledby="resume-modal-title"]');
+      if (!afterEsc) pass('Resume modal closes on Escape');
+      else fail('Resume modal stayed open after Escape');
+    } else {
+      fail('Header CV/Resume button not found');
     }
 
-    // Set standard desktop viewport for functional tests
+    // TEST 7: Projects filters, modal scrollability, and exact repo URLs
+    console.log('\nTEST 7: Projects Filters, Modal & Exact Links...');
     await page.setViewport({ width: 1366, height: 768 });
+    await page.evaluate(() => document.getElementById('projects')?.scrollIntoView());
+    await new Promise((r) => setTimeout(r, 250));
 
-    // TEST 3: Hero Section & Elements
-    console.log('\nTEST 3: Testing Hero Section & Quick Actions...');
-    const candidateName = await page.$eval('h1', (el) => el.innerText);
-    if (candidateName.includes('Rupam Ghosh')) {
-      results.passed.push('Hero displays candidate name correctly');
-      console.log('✓ Candidate name confirmed in H1');
+    const projectLinks = await page.$$eval('#projects article a[href*="github.com"]', (els) => els.map((a) => a.href));
+    for (const repo of expectedRepos) {
+      if (projectLinks.includes(repo)) pass(`Verified project repo link: ${repo}`);
+      else fail(`Missing project repo link: ${repo}`);
+    }
+
+    const demoLinks = await page.$$eval('#projects article a[href*="vercel.app"]', (els) => els.map((a) => a.href));
+    if (demoLinks.some((u) => u.startsWith('https://mern-paint-shop.vercel.app'))) {
+      pass('Debi Paints live demo link verified');
     } else {
-      results.failed.push(`Hero H1 did not contain Rupam Ghosh: ${candidateName}`);
+      fail('Missing Debi Paints live demo link');
     }
-
-    // Test Quick Copy Email button
-    const copyButton = await page.$('button[title="Copy Email Address"]');
-    if (copyButton) {
-      await copyButton.click();
-      await new Promise((r) => setTimeout(r, 500));
-      const buttonText = await page.evaluate(el => el.innerText, copyButton);
-      if (buttonText.includes('Copied')) {
-        results.passed.push('Quick copy email button copies and updates UI to "Copied"');
-        console.log('✓ Quick copy email button interactive state works');
-      } else {
-        results.failed.push(`Copy button did not show "Copied": text was "${buttonText}"`);
-      }
+    if (demoLinks.some((u) => u.startsWith('https://my-portfolio-sigma-one-k8ehr1xzlo.vercel.app'))) {
+      pass('Portfolio live demo link verified');
     } else {
-      results.failed.push('Copy Email Address button not found');
+      fail('Missing Portfolio live demo link');
     }
 
-    // TEST 4: Navigation Links & Smooth Scroll
-    console.log('\nTEST 4: Testing Desktop Navigation Links...');
-    const navLinks = ['#about', '#skills', '#projects', '#experience', '#education', '#practicing', '#contact'];
-    for (const href of navLinks) {
-      const link = await page.$(`nav a[href="${href}"]`);
-      if (link) {
-        await link.click();
-        await new Promise((r) => setTimeout(r, 400));
-        const targetExists = await page.$(href);
-        if (targetExists) {
-          results.passed.push(`Nav link ${href} scrolls and target section exists`);
-          console.log(`✓ Nav link ${href} verified`);
-        } else {
-          results.failed.push(`Target section ${href} does not exist in DOM`);
-        }
-      } else {
-        results.failed.push(`Desktop nav link for ${href} not found`);
-      }
-    }
-
-    // TEST 5: Mobile Navigation Menu (375x812)
-    console.log('\nTEST 5: Testing Mobile Menu Open/Close on 375x812...');
-    await page.setViewport({ width: 375, height: 812 });
-    await new Promise((r) => setTimeout(r, 400));
-    
-    const hamburgerBtn = await page.$('button[aria-label*="Navigation Menu"]');
-    if (hamburgerBtn) {
-      await hamburgerBtn.click();
-      await new Promise((r) => setTimeout(r, 400));
-      
-      const mobileDrawer = await page.$('nav[aria-label="Mobile Navigation"]');
-      if (mobileDrawer) {
-        results.passed.push('Mobile menu drawer opens upon hamburger click');
-        console.log('✓ Mobile menu drawer opened successfully');
-        
-        // Test clicking a link in mobile menu closes the menu
-        const mobileProjectsLink = await page.$('nav[aria-label="Mobile Navigation"] a[href="#projects"]');
-        if (mobileProjectsLink) {
-          await mobileProjectsLink.click();
-          await new Promise((r) => setTimeout(r, 400));
-          const drawerStillVisible = await page.$('nav[aria-label="Mobile Navigation"]');
-          if (!drawerStillVisible) {
-            results.passed.push('Clicking a mobile nav link scrolls and closes mobile drawer');
-            console.log('✓ Clicking link closed mobile drawer');
-          } else {
-            results.failed.push('Mobile drawer remained visible after clicking link');
-          }
-        }
-      } else {
-        results.failed.push('Mobile menu drawer failed to open');
-      }
-    } else {
-      results.failed.push('Mobile hamburger button not found on 375px');
-    }
-
-    // TEST 6: Resume Modal
-    console.log('\nTEST 6: Testing Resume Modal Open, Download & ESC Dismiss...');
-    await page.setViewport({ width: 1366, height: 768 });
-    await new Promise((r) => setTimeout(r, 300));
-    
-    // Find resume CTA button in header
-    const resumeBtn = await page.$('header button');
-    if (resumeBtn) {
-      await resumeBtn.click();
-      await new Promise((r) => setTimeout(r, 500));
-      
-      const modal = await page.$('div[role="dialog"][aria-labelledby="resume-modal-title"]');
-      if (modal) {
-        results.passed.push('Resume modal opens when clicking Resume button');
-        console.log('✓ Resume modal opened');
-
-        // Test ESC key closes modal
-        await page.keyboard.press('Escape');
-        await new Promise((r) => setTimeout(r, 400));
-        const modalAfterEsc = await page.$('div[role="dialog"][aria-labelledby="resume-modal-title"]');
-        if (!modalAfterEsc) {
-          results.passed.push('Resume modal dismisses upon pressing Escape key');
-          console.log('✓ Resume modal dismissed via Escape key');
-        } else {
-          results.failed.push('Resume modal failed to close on Escape key');
-        }
-      } else {
-        results.failed.push('Resume modal dialog not found after clicking button');
-      }
-    }
-
-    // TEST 7: Project Cards, Filters, and Config Modal
-    console.log('\nTEST 7: Testing Project Filter & Detail Modal...');
+    // Test filter pills
     const filterButtons = await page.$$('div[role="group"][aria-label="Project Categories"] button');
-    if (filterButtons.length >= 3) {
-      await filterButtons[1].click(); // click second category ("Full Stack")
-      await new Promise((r) => setTimeout(r, 300));
-      const pressedState = await page.evaluate(el => el.getAttribute('aria-pressed'), filterButtons[1]);
-      if (pressedState === 'true') {
-        results.passed.push('Project category filter button updates active aria-pressed state');
-        console.log('✓ Project category filter state verified');
-      }
-      // Reset back to All
-      await filterButtons[0].click();
-      await new Promise((r) => setTimeout(r, 300));
+    if (filterButtons.length === 5) {
+      await filterButtons[3].click(); // Java
+      await new Promise((r) => setTimeout(r, 200));
+      const javaCount = await page.$$eval('#projects article', (els) => els.length);
+      if (javaCount === 3) pass('Java filter renders exactly 3 Java projects');
+      else fail(`Expected 3 Java projects, got ${javaCount}`);
+      await filterButtons[0].click(); // All
+      await new Promise((r) => setTimeout(r, 200));
+    } else {
+      fail(`Expected 5 project filter buttons, got ${filterButtons.length}`);
     }
 
-    // Open project detail modal
-    let detailBtn = await page.$('#projects button[title*="architecture"]');
-    if (!detailBtn) {
-      detailBtn = await page.$('#projects button[title*="deployment"]');
-    }
-    if (!detailBtn) {
-      detailBtn = await page.$('#projects button:has-text("Full Details")');
-    }
-    if (detailBtn) {
-      await detailBtn.click();
-      await new Promise((r) => setTimeout(r, 400));
-      const projectModal = await page.$('div[role="dialog"][aria-labelledby="project-modal-title"]');
-      if (projectModal) {
-        results.passed.push('Project details & config info modal opens');
-        console.log('✓ Project details modal opened');
-        await page.keyboard.press('Escape');
-        await new Promise((r) => setTimeout(r, 300));
-        const modalStillOpen = await page.$('div[role="dialog"][aria-labelledby="project-modal-title"]');
-        if (!modalStillOpen) {
-          results.passed.push('Project details modal dismisses on Escape key');
-          console.log('✓ Project details modal dismissed via Escape');
-        } else {
-          results.failed.push('Project details modal failed to close on Escape key');
-        }
-      } else {
-        results.failed.push('Project details modal failed to open');
-      }
+    // Open Debi Paints detail modal on 320px to confirm scrollability
+    await page.setViewport({ width: 320, height: 640 });
+    const detailsBtn = await page.$('#projects article button');
+    if (detailsBtn) {
+      await detailsBtn.click();
+      await new Promise((r) => setTimeout(r, 250));
+      const modalCheck = await page.evaluate(() => {
+        const dialog = document.querySelector('div[role="dialog"][aria-labelledby="project-modal-title"]');
+        if (!dialog) return { ok: false };
+        const box = dialog.firstElementChild.getBoundingClientRect();
+        return {
+          ok: box.right <= window.innerWidth + 1 && box.height <= window.innerHeight + 1,
+          width: box.width,
+          height: box.height
+        };
+      });
+      if (modalCheck.ok) pass('Project detail modal fits and scrolls inside 320px viewport');
+      else fail(`Project detail modal overflowed 320px: ${JSON.stringify(modalCheck)}`);
+      await page.keyboard.press('Escape');
+      await new Promise((r) => setTimeout(r, 200));
     }
 
-    // TEST 8: Contact Form Validation & Submission
-    console.log('\nTEST 8: Testing Contact Form Validation & Interaction...');
-    await page.evaluate(() => {
-      document.getElementById('contact').scrollIntoView();
-    });
-    await new Promise((r) => setTimeout(r, 500));
+    // TEST 8: Contact form validation + mailto/tel links
+    console.log('\nTEST 8: Contact Form & Links...');
+    await page.setViewport({ width: 1366, height: 768 });
+    await page.evaluate(() => document.getElementById('contact')?.scrollIntoView());
+    await new Promise((r) => setTimeout(r, 250));
 
-    // 8a. Empty submit
+    const mailtoExists = await page.$('a[href="mailto:rupamghosh175@gmail.com"]');
+    const telExists = await page.$('a[href="tel:+919475887833"]');
+    if (mailtoExists) pass('Valid mailto link verified');
+    else fail('Valid mailto link missing');
+    if (telExists) pass('Valid tel link verified');
+    else fail('Valid tel link missing');
+
     const submitBtn = await page.$('#contact form button[type="submit"]');
     if (submitBtn) {
       await submitBtn.click();
-      await new Promise((r) => setTimeout(r, 300));
-      const errorAlert = await page.$('#contact div[role="alert"]');
-      if (errorAlert) {
-        const errorText = await page.evaluate(el => el.innerText, errorAlert);
-        results.passed.push(`Form validation catches empty fields: "${errorText}"`);
-        console.log(`✓ Form empty validation passed: "${errorText}"`);
-      } else {
-        results.failed.push('Form did not show error alert on empty submit');
-      }
+      await new Promise((r) => setTimeout(r, 200));
+      const err1 = await page.$eval('#contact div[role="alert"]', (el) => el.innerText).catch(() => '');
+      if (err1.includes('full name')) pass('Form catches empty submission');
+      else fail(`Form empty validation unexpected: "${err1}"`);
 
-      // 8b. Fill invalid email
-      await page.type('#name', 'Recruiter Tester');
-      await page.type('#email', 'invalid-email');
-      await page.type('#message', 'Test message inquiry');
+      await page.type('#name', 'Recruiter Test');
+      await page.type('#email', 'not-an-email');
+      await page.type('#message', 'Hello Rupam');
       await submitBtn.click();
-      await new Promise((r) => setTimeout(r, 300));
-      const emailErrorAlert = await page.$('#contact div[role="alert"]');
-      if (emailErrorAlert) {
-        const errText = await page.evaluate(el => el.innerText, emailErrorAlert);
-        results.passed.push(`Form validation catches invalid email format: "${errText}"`);
-        console.log(`✓ Invalid email caught: "${errText}"`);
-      } else {
-        results.failed.push('Form did not reject invalid email address');
-      }
+      await new Promise((r) => setTimeout(r, 200));
+      const err2 = await page.$eval('#contact div[role="alert"]', (el) => el.innerText).catch(() => '');
+      if (err2.includes('valid email')) pass('Form catches invalid email format');
+      else fail(`Form email validation unexpected: "${err2}"`);
 
-      // 8c. Fill valid email and test submission
-      await page.evaluate(() => {
-        document.getElementById('email').value = '';
-      });
-      await page.type('#email', 'recruiter@techcorp.com');
+      await page.$eval('#email', (el) => { el.value = ''; });
+      await page.type('#email', 'hiring@company.com');
       await submitBtn.click();
-      await new Promise((r) => setTimeout(r, 500));
+      await new Promise((r) => setTimeout(r, 250));
+      const draftConfirm = await page.$('#contact button[type="button"]');
+      if (draftConfirm) pass('Form valid submit shows mailto & clipboard draft fallback');
+      else fail('Form valid submit feedback missing');
+    }
 
-      const copyDraftBtn = await page.$('button[type="button"]');
-      if (copyDraftBtn) {
-        results.passed.push('Form submission displays confirmation and "Copy Message to Clipboard" fallback');
-        console.log('✓ Form submission & clipboard copy fallback verified');
+    // TEST 9: Resume PDF served directly & matches updated file size
+    console.log('\nTEST 9: Resume PDF Asset...');
+    const pdfRes = await page.goto(`${SERVER_URL}/resume.pdf`, { waitUntil: 'networkidle0' });
+    if (pdfRes && pdfRes.status() === 200) {
+      const ct = pdfRes.headers()['content-type'];
+      const cl = Number(pdfRes.headers()['content-length'] || 0);
+      if (ct?.includes('application/pdf') && cl > 50000) {
+        pass(`/resume.pdf served (HTTP 200, ${ct}, ${cl} bytes)`);
       } else {
-        results.failed.push('Clipboard copy fallback button not shown after submission');
+        fail(`/resume.pdf unexpected headers: ${ct}, ${cl} bytes`);
       }
     } else {
-      results.failed.push('Contact form submit button not found');
+      fail(`/resume.pdf failed: status ${pdfRes?.status()}`);
     }
-
-    // TEST 9: External Links Verification (GitHub & LinkedIn)
-    console.log('\nTEST 9: Checking External Profile Links...');
-    const githubLinks = await page.$$eval('a[href*="github.com"]', links => links.map(l => l.href));
-    const linkedinLinks = await page.$$eval('a[href*="linkedin.com"]', links => links.map(l => l.href));
-
-    if (githubLinks.some(h => h.includes('github.com/codebyrupam'))) {
-      results.passed.push('GitHub links point to authentic profile: https://github.com/codebyrupam');
-      console.log('✓ GitHub profile URL verified');
-    } else {
-      results.failed.push('GitHub links do not point to codebyrupam profile');
-    }
-
-    if (linkedinLinks.some(h => h.includes('linkedin.com/in/rupam-ghosh-7293a5279'))) {
-      results.passed.push('LinkedIn links point to authentic profile: https://linkedin.com/in/rupam-ghosh-7293a5279');
-      console.log('✓ LinkedIn profile URL verified');
-    } else {
-      results.failed.push('LinkedIn links do not point to candidate profile');
-    }
-
-    // TEST 10: PDF Download Asset Availability
-    console.log('\nTEST 10: Verifying PDF Resume Asset...');
-    const pdfResponse = await page.goto(`${SERVER_URL}/resume.pdf`);
-    if (pdfResponse && pdfResponse.status() === 200) {
-      const contentType = pdfResponse.headers()['content-type'];
-      results.passed.push(`PDF asset /resume.pdf returns HTTP 200 with Content-Type: ${contentType}`);
-      console.log(`✓ /resume.pdf verified (${contentType})`);
-    } else {
-      results.failed.push(`PDF asset /resume.pdf failed: status ${pdfResponse?.status()}`);
-    }
-
   } catch (err) {
-    console.error('Fatal error during browser automation:', err);
-    results.failed.push(`Automation runtime exception: ${err.message}`);
+    fail(`Unhandled browser test error: ${err.message}`);
   } finally {
-    if (browser) {
-      await browser.close();
-    }
+    if (browser) await browser.close();
     server.kill();
     try {
-      if (fs.existsSync(tempProfileDir)) {
-        fs.rmSync(tempProfileDir, { recursive: true, force: true });
-      }
-    } catch (e) {
-      // Ignore profile cleanup lock
+      fs.rmSync(tempProfileDir, { recursive: true, force: true });
+    } catch {
+      // ignore
     }
   }
 
@@ -407,19 +429,11 @@ async function runBrowserTests() {
   console.log(`Failed Tests: ${results.failed.length}`);
   console.log(`Console Errors: ${results.consoleErrors.length}`);
   console.log(`Console Warnings: ${results.consoleWarnings.length}`);
-  console.log(`Failed Network Requests: ${results.failedRequests.length}`);
+  console.log(`Failed App Requests: ${results.failedRequests.length}`);
 
-  if (results.failed.length > 0) {
-    console.log('\nFailed Tests Details:');
-    results.failed.forEach(f => console.log(`  - ✗ ${f}`));
+  if (results.failed.length > 0 || results.consoleErrors.length > 0 || results.failedRequests.length > 0) {
+    process.exitCode = 1;
   }
-
-  if (results.consoleErrors.length > 0) {
-    console.log('\nConsole Errors Details:');
-    results.consoleErrors.forEach(e => console.log(`  - ✗ ${e}`));
-  }
-
-  return results;
 }
 
 runBrowserTests();

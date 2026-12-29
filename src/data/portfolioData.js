@@ -1,113 +1,230 @@
 /**
  * Central Portfolio Data Configuration for Rupam Ghosh
- * All personal details, projects, skills, and links are managed here.
+ * Strictly aligned with Rupam_Ghosh_MERN_Stack_Developer_Professional.pdf,
+ * verified GitHub repositories, and inspected local practice modules.
  */
 
 export const personalInfo = {
   name: "Rupam Ghosh",
-  role: "MERN Stack Web Developer",
-  status: "Fresher | Actively Seeking Full-Time Opportunities",
-  tagline: "Building responsive, modern, and high-performance web applications with clean code, RESTful architecture, and intuitive UI.",
+  role: "MERN Stack Web Developer | Entry-Level",
+  shortRole: "MERN Stack Developer",
+  status: "Open to Entry-Level MERN Stack Roles",
   location: "Kolkata, West Bengal, India",
+  phone: "+91 94758 87833",
+  phoneHref: "tel:+919475887833",
   email: "rupamghosh175@gmail.com",
-  phone: "+91 9475887833",
   github: "https://github.com/codebyrupam",
   linkedin: "https://linkedin.com/in/rupam-ghosh-7293a5279",
-  resumePath: "/resume.pdf", // Place your official resume.pdf into the public/ directory
-  bio: "Motivated and detail-oriented Computer Science diploma graduate (2026) specializing in modern frontend engineering and the MERN stack ecosystem. Passionate about crafting responsive user interfaces, developing robust REST APIs, and writing clean, scalable JavaScript and React code. Hands-on experience gained through an e-commerce development internship and dedicated full-stack practice projects.",
-  languages: [
-    { name: "English", proficiency: "Professional Working Proficiency" },
-    { name: "Bengali", proficiency: "Native" },
-    { name: "Hindi", proficiency: "Conversational" }
+  portfolioUrl: "https://my-portfolio-sigma-one-k8ehr1xzlo.vercel.app/",
+  portfolioRepo: "https://github.com/codebyrupam/my-portfolio",
+  resumePath: "/resume.pdf",
+  resumeDownloadName: "Rupam_Ghosh_MERN_Stack_Developer.pdf",
+  summary:
+    "Computer Science & Technology diploma graduate with hands-on experience building full-stack and frontend web applications. Worked with React, Node.js, Express and MongoDB on projects involving REST APIs, authentication, product management and e-commerce workflows. Seeking an entry-level MERN Stack Developer role to contribute to practical web application development.",
+  aboutParagraphs: [
+    "Computer Science & Technology diploma graduate with hands-on experience building full-stack and frontend web applications. Worked with React, Node.js, Express and MongoDB on projects involving REST APIs, authentication, product management and e-commerce workflows.",
+    "My primary focus is full-stack web development using the MERN ecosystem—building practical interfaces in React, designing structured Express REST APIs, integrating MongoDB Atlas with Mongoose, and handling authentication, uploads, and email workflows.",
+    "I completed my Diploma in Computer Science & Technology in 2026 (85%) from Abacus Institute of Engineering and Management and gained practical frontend exposure during my internship at NexCent Ecommerce. I am seeking an entry-level MERN Stack Developer role to contribute to practical web application development."
   ],
-  quickStats: [
-    { label: "Education Status", value: "Diploma CST '26" },
-    { label: "Diploma Score", value: "85%" },
-    { label: "Core Focus", value: "MERN Stack" },
-    { label: "Availability", value: "Immediate / Fresher" }
+  languages: ["Bengali", "Hindi", "English"],
+  highlights: [
+    { label: "Diploma CST", value: "2026 (85%)" },
+    { label: "Primary Stack", value: "MERN" },
+    { label: "Experience", value: "NexCent Intern" },
+    { label: "Location", value: "Kolkata, India" }
   ]
 };
 
-export const skillsData = {
-  frontend: [
-    { name: "React.js", level: "Proficient", highlight: true, detail: "Component architecture, hooks, virtual DOM" },
-    { name: "JavaScript (ES6+)", level: "Proficient", highlight: true, detail: "Async/await, closures, array methods, DOM APIs" },
-    { name: "Tailwind CSS", level: "Proficient", highlight: true, detail: "Custom utility configuration, responsive grids, dark mode" },
-    { name: "HTML5", level: "Proficient", detail: "Semantic markup, accessibility landmarks, forms" },
-    { name: "CSS3", level: "Proficient", detail: "Flexbox, Grid, transitions, animations, media queries" }
-  ],
-  backend: [
-    { name: "Node.js", level: "Working Knowledge", highlight: true, detail: "Event loop, npm ecosystem, asynchronous I/O" },
-    { name: "Express.js", level: "Working Knowledge", highlight: true, detail: "Routing, middleware, JSON parsing, error handlers" },
-    { name: "REST API Fundamentals", level: "Working Knowledge", detail: "HTTP status codes, request/response cycles, CORS" },
-    { name: "CRUD Operations", level: "Working Knowledge", detail: "Create, Read, Update, Delete workflows and validation" }
-  ],
-  databaseAndIntegration: [
-    { name: "MongoDB", level: "Basic Knowledge", note: "Collections, documents & Mongoose models", detail: "Document modeling, basic indexing, Atlas practice" },
-    { name: "Axios", level: "Proficient", note: "HTTP client communication", detail: "Async request handling, headers, error responses" },
-    { name: "API Integration", level: "Working Knowledge", note: "Third-party endpoints & custom backends", detail: "Handling JSON payloads, dynamic rendering, error states" }
-  ],
-  tools: [
-    { name: "Git", category: "Version Control", detail: "Branching, committing, staging, conflict resolution" },
-    { name: "GitHub", category: "Code Collaboration", detail: "Remote repositories, PR workflow, GitHub Pages" },
-    { name: "Visual Studio Code", category: "Editor & Tooling", detail: "Extensions, debugging, ESLint, Prettier setup" },
-    { name: "Figma", category: "UI/UX & Design Hand-off", detail: "Wireframe inspection, typography & spacing extraction" }
-  ],
-  otherLanguages: [
-    { name: "Python", level: "Basic Foundation", detail: "Core syntax, data types, algorithmic logic" },
-    { name: "Java", level: "Basic Foundation", detail: "OOP principles, classes, inheritance, encapsulation" }
-  ]
-};
+/**
+ * Technical skills clearly distinguishing technologies used in completed projects
+ * from additional topics being practiced/learned. No fake percentages or ratings.
+ */
+export const skillGroups = [
+  {
+    id: "frontend",
+    title: "Frontend",
+    description: "Used in React storefronts, full-stack UI, and responsive layouts",
+    status: "Used in Projects",
+    items: [
+      "HTML5",
+      "CSS3",
+      "JavaScript (ES6+)",
+      "React.js",
+      "Tailwind CSS",
+      "React Router",
+      "React Hooks",
+      "Context API",
+      "Responsive Web Design"
+    ]
+  },
+  {
+    id: "backend",
+    title: "Backend",
+    description: "REST API design, authentication, and server-side validation",
+    status: "Used in Projects",
+    items: [
+      "Node.js",
+      "Express.js",
+      "REST APIs",
+      "CRUD Operations",
+      "JWT Authentication",
+      "bcryptjs",
+      "Role-Based Access Control"
+    ]
+  },
+  {
+    id: "database",
+    title: "Database & Integrations",
+    description: "Persistence, API clients, media storage, and transactional email",
+    status: "Used in Projects",
+    items: [
+      "MongoDB Atlas",
+      "Mongoose",
+      "Axios",
+      "Cloudinary",
+      "Multer",
+      "Nodemailer",
+      "LocalStorage"
+    ]
+  },
+  {
+    id: "tools",
+    title: "Development Tools",
+    description: "Version control, build tooling, deployment, and basic UI hand-off",
+    status: "Used in Projects",
+    items: [
+      "Git",
+      "GitHub",
+      "Visual Studio Code",
+      "Vite",
+      "Vercel",
+      "Render",
+      "Figma (basic)"
+    ]
+  },
+  {
+    id: "other",
+    title: "Other Programming",
+    description: "Core programming languages and CS fundamentals from coursework and projects",
+    status: "Coursework & Projects",
+    items: [
+      "Java",
+      "Python (basic)",
+      "Object-Oriented Programming",
+      "Data Structures"
+    ]
+  },
+  {
+    id: "learning",
+    title: "Additional Practice / Currently Learning",
+    description: "Standalone practice modules and ongoing full-stack exploration",
+    status: "Currently Practicing",
+    isLearning: true,
+    items: [
+      "Next.js",
+      "TypeScript",
+      "Docker",
+      "Redis",
+      "Socket.IO",
+      "OTP & Email Verification",
+      "Payment Gateway Integration",
+      "Redux Toolkit"
+    ]
+  }
+];
 
-// Clearly delineated: strictly practicing/in-progress to avoid misrepresenting as advanced skills
-export const currentlyPracticing = [
+/**
+ * Additional Development Practice modules inspected from local workspace folders.
+ * Presented honestly as focused practice exercises, not production applications.
+ */
+export const practiceModules = [
   {
-    topic: "React Hooks & State Architecture",
-    tag: "#CustomHooks",
-    description: "Deepening practical knowledge of useEffect dependencies, custom hooks, and memoization patterns.",
-    icon: "Boxes"
-  },
-  {
-    topic: "Redux Toolkit",
-    tag: "#GlobalState",
-    description: "Global state management, slices, and async thunks for scalable React applications.",
-    icon: "Layers"
-  },
-  {
-    topic: "Protected Routes & Auth Flow",
-    tag: "#RouteGuards",
-    description: "Implementing client-side route guards, JWT token lifecycle, and role-based views.",
+    title: "Authentication & Authorization",
+    modules: ["Authentication", "GoogleAuth"],
+    summary:
+      "JWT signup and login APIs with bcrypt password hashing, Joi validation, Mongoose user models, and a React Google OAuth practice app.",
+    tags: ["JWT", "bcrypt", "Joi", "OAuth"],
     icon: "ShieldCheck"
   },
   {
-    topic: "Google Authentication (OAuth)",
-    tag: "#OAuth2",
-    description: "Integrating seamless single sign-on (SSO) with Firebase and OAuth providers.",
-    icon: "KeyRound"
+    title: "Express Routing & REST APIs",
+    modules: ["createServer", "firstcls", "Express.js", "DataSend"],
+    summary:
+      "Node.js HTTP server basics, ES module practice, Express 5 routing, EJS server-rendered views, and form submission handling with Mongoose.",
+    tags: ["Node.js", "Express 5", "EJS"],
+    icon: "Server"
   },
   {
-    topic: "Socket.IO Real-time Communication",
-    tag: "#WebSockets",
-    description: "Bi-directional event-driven architecture for real-time chat and live status updates.",
+    title: "CRUD Operations",
+    modules: ["CRUD (Backend + Frontend)"],
+    summary:
+      "Standalone React + Axios frontend connected to an Express and Mongoose REST backend implementing full create, read, update, and delete flows.",
+    tags: ["React", "Axios", "Mongoose"],
+    icon: "Database"
+  },
+  {
+    title: "Email & OTP Workflows",
+    modules: ["EmailSend", "Otp-Send"],
+    summary:
+      "Transactional email sending with SendGrid and SMS OTP generation routes built with Express and Twilio.",
+    tags: ["SendGrid", "Twilio", "Express"],
+    icon: "Mail"
+  },
+  {
+    title: "File Uploads",
+    modules: ["FileUpload"],
+    summary:
+      "Multipart image upload workflow using Multer middleware, Cloudinary cloud storage, EJS forms, and MongoDB metadata records.",
+    tags: ["Multer", "Cloudinary", "MongoDB"],
+    icon: "UploadCloud"
+  },
+  {
+    title: "Payment Gateway Integration",
+    modules: ["Paymentgateway"],
+    summary:
+      "Express backend and React frontend practicing Razorpay order creation, payment flow structure, and MongoDB storage.",
+    tags: ["Razorpay", "Express", "React"],
+    icon: "CreditCard"
+  },
+  {
+    title: "Socket.IO",
+    modules: ["Socketlo"],
+    summary:
+      "Real-time bidirectional messaging experiment combining Express 5, EJS templates, and Socket.IO event listeners.",
+    tags: ["Socket.IO", "WebSockets", "EJS"],
     icon: "Zap"
   },
   {
-    topic: "Next.js & Server Components",
-    tag: "#SSR_AppRouter",
-    description: "Exploring hybrid rendering (SSR/SSG), App Router paradigms, and SEO optimizations.",
-    icon: "Flame"
+    title: "Next.js",
+    modules: ["NextJs/firstcls", "NextJs/todo-app"],
+    summary:
+      "App Router fundamentals and a Next.js 16 todo practice app integrating Axios and Mongoose.",
+    tags: ["Next.js", "App Router", "React 19"],
+    icon: "Layers"
   },
   {
-    topic: "TypeScript",
-    tag: "#TypeSafety",
-    description: "Type safety, interfaces, generics, and strict contract definitions across UI props.",
+    title: "TypeScript",
+    modules: ["Typescript/firstcls"],
+    summary:
+      "Introductory TypeScript setup with tsconfig.json, type definitions, and tsx watch scripts for running typed Node code.",
+    tags: ["TypeScript", "tsx"],
     icon: "FileCode2"
   },
   {
-    topic: "Payment Gateway Concepts",
-    tag: "#CheckoutFlow",
-    description: "Studying webhook verification, order creation workflows, and checkout security principles.",
-    icon: "CreditCard"
+    title: "Docker",
+    modules: ["DockerTute/Node-Docker"],
+    summary:
+      "Containerizing a Node.js Express service with a custom Dockerfile, dependency layer copying, and exposed port configuration.",
+    tags: ["Docker", "Dockerfile", "Node.js"],
+    icon: "Container"
+  },
+  {
+    title: "Redis",
+    modules: ["redis-docker/otp-send"],
+    summary:
+      "Running Redis 7 Alpine via Docker Compose with AOF persistence and persistent volumes, connected from Express using ioredis.",
+    tags: ["Redis", "ioredis", "Docker Compose"],
+    icon: "Cpu"
   }
 ];
 
@@ -115,13 +232,10 @@ export const experienceData = [
   {
     role: "Web Development Intern",
     company: "NexCent Ecommerce",
-    location: "Remote / Internship",
     type: "Internship",
-    description: "Contributed to front-facing e-commerce user experiences, responsive layouts, and version-controlled collaborative workflows.",
     responsibilities: [
-      "Assisted with developing and refining responsive e-commerce web pages using HTML5, CSS3, and JavaScript.",
-      "Collaborated on UI layouts, mobile-first responsive design, and frontend implementation across various screen viewports.",
-      "Utilized GitHub for source-code management, branching, and version control during development practice."
+      "Assisted with responsive e-commerce page layouts and frontend UI using HTML, CSS and JavaScript.",
+      "Supported page styling and used Git/GitHub for source-code management."
     ],
     technologies: ["HTML5", "CSS3", "JavaScript", "Responsive Design", "Git", "GitHub"]
   }
@@ -129,121 +243,216 @@ export const experienceData = [
 
 export const projectsData = [
   {
-    id: "mern-crud-app",
-    title: "MERN CRUD Web Application",
-    subtitle: "Full-Stack Data Management System",
+    id: "debi-paints",
+    title: "Debi Paints",
+    subtitle: "MERN E-Commerce Application",
     category: "Full Stack",
+    projectType: "Full-Stack MERN",
     featured: true,
-    summary: "A complete full-stack web application practicing the MERN architecture with full Create, Read, Update, and Delete operations and RESTful communication.",
+    image: "/projects/debi-paints.png",
+    imageAlt: "Debi Paints e-commerce storefront showing paint products with prices, color options, and search bar",
+    summary:
+      "Full-stack paint e-commerce web application built for a local paint shop. Handles color and size variants with independent prices and stock, bulk quantity selection on one screen, Cash-on-Delivery checkout, customer order tracking, and role-based admin management.",
     highlights: [
-      "Built interactive user interfaces with React.js and reusable component architecture",
-      "Created RESTful endpoints with Node.js and Express.js to process incoming requests",
-      "Integrated Axios for asynchronous HTTP API communication with backend services",
-      "Practiced document storage, schema structure, and query handling with MongoDB"
+      "Product catalog with color + size variants, search, category filter, and bulk quantity picker",
+      "JWT authentication, bcryptjs password hashing, and forgot/reset password flow via expiring email links",
+      "Cash-on-Delivery checkout, customer order management, and live order status tracking",
+      "Admin-only product and order management with up to 6 Cloudinary image uploads per product",
+      "Server-side price & stock validation with atomic stock reservation and automatic restock on cancellation",
+      "Automated email notifications via Nodemailer for order confirmation, delivery, and cancellation"
     ],
+    deploymentNote:
+      "Frontend is hosted on Vercel and the Express API runs on Render's free tier, so the first request after inactivity may take up to a minute to wake up.",
     architecture: {
-      frontend: "React SPA with component state, responsive form controls & data tables",
-      backend: "Node.js & Express REST API with modular routers and error handlers",
-      database: "MongoDB collections with schema validation and CRUD handlers",
+      layers: [
+        { label: "Frontend", value: "React 19, Vite, Tailwind CSS 4, React Router 7, Axios" },
+        { label: "Backend", value: "Node.js, Express 5, JWT, bcryptjs, Multer, Nodemailer" },
+        { label: "Database & Media", value: "MongoDB Atlas (Mongoose) & Cloudinary image storage" },
+        { label: "Hosting", value: "Vercel (frontend) & Render (backend API)" }
+      ],
       endpoints: [
-        "POST /api/records - Create new record with payload validation",
-        "GET /api/records - Fetch all records with sorting",
-        "PUT /api/records/:id - Update existing record by ID",
-        "DELETE /api/records/:id - Remove record from collection"
+        "POST /api/auth/register · POST /api/auth/login · GET /api/auth/profile",
+        "POST /api/auth/forgot-password · PUT /api/auth/reset-password/:token",
+        "GET /api/products?search= · GET /api/products/:id · POST/PUT/DELETE /api/products (Admin)",
+        "POST /api/upload (Admin, up to 6 images to Cloudinary)",
+        "POST /api/orders · GET /api/orders/my · GET /api/orders (Admin) · PUT /api/orders/:id/status"
       ]
     },
-    techStack: ["React.js", "Node.js", "Express.js", "MongoDB", "Axios", "REST API"],
-    githubUrl: "https://github.com/codebyrupam", 
-    isGithubPlaceholder: true, // Set to false once specific repository link is updated
-    demoUrl: null, // Set URL once deployed (never fake deployment)
-    badge: "Full-Stack Project"
+    techStack: [
+      "React.js",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "Mongoose",
+      "JWT",
+      "Cloudinary",
+      "Nodemailer"
+    ],
+    githubUrl: "https://github.com/codebyrupam/mern-paint-shop",
+    demoUrl: "https://mern-paint-shop.vercel.app/"
+  },
+  {
+    id: "technova-store",
+    title: "TechNova Store",
+    subtitle: "Electronics E-Commerce Storefront",
+    category: "Frontend",
+    projectType: "Frontend Only",
+    featured: false,
+    summary:
+      "Responsive dark-themed electronics storefront built purely on the frontend with React 19, React Router, and Context API. Uses local product data and browser LocalStorage for cart persistence, with simulated checkout confirmation.",
+    highlights: [
+      "Product listing, live search by name or description, category filtering, and detail pages",
+      "Persistent shopping cart managed via Context API and saved to LocalStorage",
+      "Quantity controls, validated checkout form, and payment option UI (COD, UPI, Card)",
+      "Client-side simulated order confirmation — no backend API or database connected"
+    ],
+    architecture: {
+      layers: [
+        { label: "Frontend", value: "React 19, Vite 8, Tailwind CSS 4, React Router 7, Lucide React" },
+        { label: "State & Storage", value: "React Context API (`CartContext`) persisted in LocalStorage" },
+        { label: "Scope Note", value: "Frontend demo only — local product catalog and simulated order flow" }
+      ],
+      endpoints: [
+        "/  — Product Listing with search & category filters",
+        "/product/:id  — Product detail view",
+        "/cart  — Shopping cart with quantity controls",
+        "/checkout  — Validated checkout form",
+        "/order-confirmation  — Simulated confirmation summary"
+      ]
+    },
+    techStack: ["React 19", "Vite", "Tailwind CSS", "React Router", "Context API"],
+    githubUrl: "https://github.com/codebyrupam/TechNova-Store",
+    demoUrl: null
+  },
+  {
+    id: "student-information-system",
+    title: "Student Information System",
+    subtitle: "Menu-Driven Student Record Manager",
+    category: "Java",
+    projectType: "Console Application",
+    featured: false,
+    summary:
+      "Java console application demonstrating Object-Oriented Programming and custom Data Structures. Stores student records in a Linked List and supports fast ID-based lookup using a Binary Search Tree alongside sequential Linked List search.",
+    highlights: [
+      "Add and view student records (ID, name, department, grade) via an interactive menu",
+      "Encapsulated Student model with private fields, constructor, getters, and setters",
+      "Student ID lookup implemented with both Linked List traversal and Binary Search Tree",
+      "Built in core Java without external libraries or database persistence"
+    ],
+    architecture: {
+      layers: [
+        { label: "Language", value: "Java (core console application)" },
+        { label: "Data Structures", value: "Custom Linked List (`StudentLinkedList`) & Binary Search Tree (`StudentBST`)" },
+        { label: "OOP Focus", value: "Classes, objects, encapsulation, modular menu loop" }
+      ]
+    },
+    techStack: ["Java", "OOP", "Linked List", "Binary Search Tree"],
+    githubUrl: "https://github.com/codebyrupam/Student_Information_System_Java",
+    demoUrl: null
+  },
+  {
+    id: "library-management-system",
+    title: "Library Management System",
+    subtitle: "CLI Book Inventory with File Persistence",
+    category: "Java",
+    projectType: "Console Application",
+    featured: false,
+    summary:
+      "Command-line library management application in Java supporting full book lifecycle operations, availability tracking for borrowing and returning, and persistent storage using File I/O (`books.txt`).",
+    highlights: [
+      "Add, view, edit, and remove books with title, author, ISBN, genre, and availability status",
+      "Search catalog by title or author and toggle borrow/return availability",
+      "Persistent data storage across runs via `BookFileHandler` reading and writing `books.txt`",
+      "Structured across `Book`, `Library`, `BookFileHandler`, and `LibraryApp` classes"
+    ],
+    architecture: {
+      layers: [
+        { label: "Language", value: "Java (CLI application)" },
+        { label: "Collections & Storage", value: "`ArrayList<Book>` and text-file persistence (`books.txt`)" },
+        { label: "Classes", value: "`Book.java`, `Library.java`, `BookFileHandler.java`, `LibraryApp.java`" }
+      ]
+    },
+    techStack: ["Java", "OOP", "ArrayList", "File I/O"],
+    githubUrl: "https://github.com/codebyrupam/LIBRARY-MANAGEMENT-SYSTEM",
+    demoUrl: null
+  },
+  {
+    id: "employee-management-system",
+    title: "Employee Management System",
+    subtitle: "Console CRUD Application",
+    category: "Java",
+    projectType: "Console Application",
+    featured: false,
+    summary:
+      "Menu-driven Java console application implementing CRUD operations on employee records (ID, name, department, salary) using `ArrayList` and `Scanner`.",
+    highlights: [
+      "Add new employee records with ID, name, department, and salary",
+      "View employee details by ID",
+      "Update existing employee name, department, and salary",
+      "Delete employee records safely through an interactive console menu"
+    ],
+    architecture: {
+      layers: [
+        { label: "Language", value: "Java (JDK 8+)" },
+        { label: "Collections", value: "`ArrayList<Employee>` with `Scanner` CLI input" },
+        { label: "Scope Note", value: "In-memory storage during program execution" }
+      ]
+    },
+    techStack: ["Java", "OOP", "ArrayList", "Scanner"],
+    githubUrl: "https://github.com/codebyrupam/Employee_Management_System",
+    demoUrl: null
+  },
+  {
+    id: "forecastify-python",
+    title: "Forecastify",
+    subtitle: "Weather Forecast Application",
+    category: "Python",
+    projectType: "Desktop GUI & CLI",
+    featured: false,
+    summary:
+      "Python weather application with both a CLI script and a CustomTkinter desktop GUI that fetches current weather conditions from the OpenWeatherMap API and includes 7-day forecast lookup support via the One Call endpoint.",
+    highlights: [
+      "Displays current temperature, condition description, humidity, and wind speed",
+      "Desktop GUI (`weather_gui.py`) built with CustomTkinter, Pillow, and Matplotlib",
+      "CLI version (`Weather Forecast App.py`) accepting city names with metric units",
+      "7-day forecast query implemented via OpenWeatherMap One Call API (requires compatible API key plan)"
+    ],
+    architecture: {
+      layers: [
+        { label: "Language", value: "Python 3.8+" },
+        { label: "API", value: "OpenWeatherMap REST API (`requests`)" },
+        { label: "GUI Libraries", value: "CustomTkinter, Pillow, Matplotlib" }
+      ]
+    },
+    techStack: ["Python", "OpenWeatherMap API", "CustomTkinter", "Requests", "Matplotlib"],
+    githubUrl: "https://github.com/codebyrupam/Forecastify-Python",
+    demoUrl: null
   },
   {
     id: "personal-portfolio",
-    title: "Personal Portfolio Website",
-    subtitle: "Clean, Modern & Semantic Web Experience",
-    category: "Frontend UI",
-    featured: true,
-    summary: "A modern, highly responsive developer portfolio engineered with clean semantic layout, subtle dark theme aesthetics, and accessible design patterns.",
-    highlights: [
-      "Crafted mobile-first responsive layouts with clean CSS and modern component styling",
-      "Structured semantic HTML5 for high readability, accessibility, and clean DOM trees",
-      "Designed a polished dark palette with glassmorphism and subtle accent highlights",
-      "Engineered reusable components, interactive modals, and copy-to-clipboard utilities"
-    ],
-    architecture: {
-      frontend: "React 18, Vite build pipeline, Tailwind CSS design system",
-      accessibility: "WCAG 2.1 AA compliant, focus-visible indicators, ARIA dialogs & skip link",
-      performance: "Zero runtime dependencies, lazy animations, sub-50kB gzipped CSS",
-      specs: [
-        "Semantic HTML5 landmarks (header, nav, main, section, footer)",
-        "Mobile drawer with backdrop blur and escape key trap",
-        "Pre-filled mailto integration with one-click clipboard copy fallback"
-      ]
-    },
-    techStack: ["React.js", "Tailwind CSS", "JavaScript", "HTML5", "CSS3"],
-    githubUrl: "https://github.com/codebyrupam",
-    isGithubPlaceholder: true,
-    demoUrl: null,
-    badge: "Portfolio Highlight"
-  },
-  {
-    id: "react-practice-apps",
-    title: "React Practice Applications",
-    subtitle: "Interactive UI, API Integration & State Labs",
-    category: "React / Frontend",
-    featured: true,
-    summary: "A collection of practical React applications focused on mastering state management, external API fetching, component lifecycles, and dynamic client routing.",
-    highlights: [
-      "Implemented dynamic product listings, search filters, and detail views",
-      "Applied essential React Hooks including useState, useEffect, and custom state logic",
-      "Integrated external third-party REST APIs using asynchronous fetch and Axios",
-      "Architected modular and reusable component structures passing props effectively"
-    ],
-    architecture: {
-      frontend: "Modular React components with controlled inputs and filter state",
-      networking: "Asynchronous HTTP client integration with error boundary handling",
-      patterns: "Custom useFetch hook patterns, memoized calculations, responsive cards",
-      features: [
-        "Debounced text search for filtering records dynamically",
-        "Multi-attribute filter pills with active state indicators",
-        "Reusable card layouts passing typed prop contracts"
-      ]
-    },
-    techStack: ["React.js", "JavaScript (ES6+)", "Axios", "React Hooks", "CSS3"],
-    githubUrl: "https://github.com/codebyrupam",
-    isGithubPlaceholder: true,
-    demoUrl: null,
-    badge: "React Showcase"
-  },
-  {
-    id: "responsive-web-layouts",
-    title: "Responsive Web Layouts",
-    subtitle: "Figma-to-Code Pixel-Accurate UI Practice",
-    category: "UI / UX Implementation",
+    title: "Personal Developer Portfolio",
+    subtitle: "Responsive Recruiter-Ready Portfolio",
+    category: "Frontend",
+    projectType: "Web Application",
     featured: false,
-    summary: "Precision frontend implementations translating Figma design wireframes and mockups into responsive, accessible, cross-browser web interfaces.",
+    summary:
+      "Responsive dark-themed portfolio built with React, Vite, and Tailwind CSS to present verified projects, technical skills, internship experience, education, and downloadable CV.",
     highlights: [
-      "Translated Figma design files and UI components into clean, semantic markup",
-      "Applied modern CSS Flexbox and Grid patterns for fluid multi-screen responsiveness",
-      "Ensured mobile, tablet, and widescreen visual parity without layout breakage",
-      "Maintained structured, maintainable stylesheets and accessible color contrasts"
+      "Data-driven component structure powered by a central `portfolioData.js` module",
+      "Project category filtering, detailed architecture modals, and accessible mobile navigation",
+      "Keyboard focus indicators, skip-to-content link, reduced-motion support, and direct CV download",
+      "Includes automated browser testing script (`tests/browserTest.js`) using `puppeteer-core`"
     ],
     architecture: {
-      frontend: "Semantic HTML5 structure and custom CSS Flexbox / Grid architectures",
-      designHandOff: "Extracting color variables, typography scales, and padding from Figma",
-      crossBrowser: "Checked for multi-viewport consistency (375px mobile to 1920px widescreen)",
-      specs: [
-        "Zero horizontal scroll on compact viewports",
-        "Fluid container widths using clamp() and percentage grids",
-        "Consistent typographic hierarchy and accessible contrast ratios"
+      layers: [
+        { label: "Frontend", value: "React 18, Vite 5, Tailwind CSS 3, Lucide React" },
+        { label: "Testing", value: "Automated Chromium test script with `puppeteer-core`" },
+        { label: "Deployment", value: "Hosted on Vercel" }
       ]
     },
-    techStack: ["HTML5", "CSS3", "JavaScript", "Figma", "Responsive Web Design"],
-    githubUrl: "https://github.com/codebyrupam",
-    isGithubPlaceholder: true,
-    demoUrl: null,
-    badge: "UI Engineering"
+    techStack: ["React.js", "Vite", "Tailwind CSS", "JavaScript"],
+    githubUrl: "https://github.com/codebyrupam/my-portfolio",
+    demoUrl: "https://my-portfolio-sigma-one-k8ehr1xzlo.vercel.app/"
   }
 ];
 
@@ -251,28 +460,25 @@ export const educationData = [
   {
     degree: "Diploma in Computer Science & Technology",
     institution: "Abacus Institute of Engineering and Management",
-    year: "2026 (Final Year / Passing Year)",
+    year: "2026",
     score: "85%",
-    scoreType: "Aggregate Score",
-    status: "In Progress / Final Year",
-    details: "Comprehensive coursework covering Data Structures, Web Development, Database Management Systems, Computer Networks, and Object-Oriented Programming."
+    status: "Completed",
+    primary: true
   },
   {
     degree: "Higher Secondary (Class XII)",
     institution: "Sijna Ujna Pancha Para High School",
     year: "2023",
-    score: "56.6%",
-    scoreType: "Board Examination",
+    score: null,
     status: "Completed",
-    details: "Senior secondary education focusing on foundational science and general studies."
+    primary: false
   },
   {
-    degree: "Secondary Examination (Class X)",
+    degree: "Secondary (Class X)",
     institution: "Sijna Ujna Pancha Para High School",
     year: "2021",
-    score: "65%",
-    scoreType: "Board Examination",
+    score: null,
     status: "Completed",
-    details: "Secondary general education building foundational core analytical and language capabilities."
+    primary: false
   }
 ];

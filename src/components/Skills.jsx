@@ -1,292 +1,139 @@
 import React, { useState } from 'react';
-import { 
-  Code, 
-  Server, 
-  Database, 
-  Wrench, 
-  Terminal, 
-  Layers,
-  Sparkles,
-  CheckCircle2
+import {
+  Code,
+  Server,
+  Database,
+  Wrench,
+  Terminal,
+  BookOpen
 } from 'lucide-react';
-import { skillsData } from '../data/portfolioData';
+import { skillGroups } from '../data/portfolioData';
+
+const iconByGroup = {
+  frontend: Code,
+  backend: Server,
+  database: Database,
+  tools: Wrench,
+  other: Terminal,
+  learning: BookOpen
+};
 
 export default function Skills() {
-  const [activeCategory, setActiveCategory] = useState('all');
+  const [activeFilter, setActiveFilter] = useState('all');
 
-  const categories = [
-    { id: 'all', label: 'All Capabilities' },
-    { id: 'frontend', label: 'Frontend', icon: Code },
-    { id: 'backend', label: 'Backend', icon: Server },
-    { id: 'database', label: 'Database & APIs', icon: Database },
-    { id: 'tools', label: 'Tools & Workflow', icon: Wrench },
-    { id: 'other', label: 'Foundational', icon: Terminal },
+  const filters = [
+    { id: 'all', label: 'All' },
+    { id: 'projects', label: 'Used in Projects' },
+    { id: 'learning', label: 'Currently Learning' }
   ];
 
+  const visibleGroups = skillGroups.filter((group) => {
+    if (activeFilter === 'projects') return !group.isLearning;
+    if (activeFilter === 'learning') return Boolean(group.isLearning);
+    return true;
+  });
+
   return (
-    <section id="skills" className="py-20 lg:py-28 relative bg-slate-950/40">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-semibold tracking-wide uppercase">
-            <Layers className="w-3.5 h-3.5" />
-            <span>Technical Repertoire</span>
+    <section id="skills" className="py-16 sm:py-20 lg:py-24 bg-[#0A101E]/60 border-y border-slate-800/70">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
+          <div className="max-w-2xl">
+            <p className="text-xs font-mono uppercase tracking-widest text-sky-400 mb-2">Technical Skills</p>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight">
+              Technologies & tools
+            </h2>
+            <p className="text-sm sm:text-base text-slate-400 mt-2.5 leading-relaxed">
+              Skills are grouped honestly by technologies used in completed projects and coursework versus topics currently being practised.
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            Skills & Technical Stack
-          </h2>
-          <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
-            Honest and verified breakdown of technologies I have implemented in real-world practice, coursework, and internship assignments.
-          </p>
+
+          <div
+            className="flex flex-wrap items-center gap-2 shrink-0"
+            role="group"
+            aria-label="Filter skills"
+          >
+            {filters.map((filter) => {
+              const active = activeFilter === filter.id;
+              return (
+                <button
+                  key={filter.id}
+                  type="button"
+                  onClick={() => setActiveFilter(filter.id)}
+                  aria-pressed={active}
+                  className={`px-3.5 py-2 rounded-md text-xs font-medium transition-colors ${
+                    active
+                      ? 'bg-sky-500 text-slate-950 font-semibold'
+                      : 'bg-[#0E1525] text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  {filter.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Category Filters */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-12" role="group" aria-label="Skills categories">
-          {categories.map((cat) => {
-            const Icon = cat.icon;
-            const isActive = activeCategory === cat.id;
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {visibleGroups.map((group) => {
+            const Icon = iconByGroup[group.id] || Code;
+            const isLearning = Boolean(group.isLearning);
+
             return (
-              <button
-                key={cat.id}
-                onClick={() => setActiveCategory(cat.id)}
-                aria-pressed={isActive}
-                className={`inline-flex items-center space-x-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:outline-none ${
-                  isActive
-                    ? 'bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-lg shadow-sky-500/20'
-                    : 'bg-[#0F1624] text-slate-400 hover:text-white border border-white/5 hover:border-white/10'
+              <div
+                key={group.id}
+                className={`surface-card rounded-xl p-5 sm:p-6 flex flex-col min-w-0 ${
+                  isLearning ? 'border-slate-700/80 bg-[#0C1322] md:col-span-2 lg:col-span-1' : ''
                 }`}
               >
-                {Icon && <Icon className="w-4 h-4" />}
-                <span>{cat.label}</span>
-              </button>
+                <div className="flex items-start justify-between gap-3 mb-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`p-2 rounded-lg shrink-0 ${
+                        isLearning
+                          ? 'bg-amber-500/10 text-amber-300'
+                          : 'bg-sky-500/10 text-sky-400'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <h3 className="text-base font-semibold text-white leading-snug break-words">
+                      {group.title}
+                    </h3>
+                  </div>
+                </div>
+
+                <span
+                  className={`inline-flex self-start items-center px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wide mb-3 ${
+                    isLearning
+                      ? 'bg-amber-500/10 text-amber-300 border border-amber-500/25'
+                      : 'bg-sky-500/10 text-sky-300 border border-sky-500/20'
+                  }`}
+                >
+                  {group.status}
+                </span>
+
+                <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                  {group.description}
+                </p>
+
+                <ul className="flex flex-wrap gap-2" aria-label={`${group.title} skills`}>
+                  {group.items.map((item) => (
+                    <li
+                      key={item}
+                      className={`px-2.5 py-1.5 rounded-md text-xs font-medium border break-words ${
+                        isLearning
+                          ? 'bg-slate-900/90 text-slate-300 border-slate-700/80 border-dashed'
+                          : 'bg-slate-900/90 text-slate-200 border-slate-800'
+                      }`}
+                    >
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             );
           })}
         </div>
-
-        {/* Grid of Skill Categories */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          
-          {/* Frontend Category */}
-          {(activeCategory === 'all' || activeCategory === 'frontend') && (
-            <div className="glass-panel glass-panel-hover rounded-2xl p-6 border border-white/10 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
-                  <div className="flex items-center space-x-3">
-                    <div className="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400">
-                      <Code className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-white text-base">Frontend</h3>
-                      <span className="text-[11px] text-slate-400">Core UI development</span>
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-mono text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded">
-                    5 items
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-                  {skillsData.frontend.map((skill) => (
-                    <div key={skill.name} className="p-3 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-colors">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-2.5">
-                          <span className={`w-2 h-2 rounded-full ${skill.highlight ? 'bg-sky-400 ring-2 ring-sky-400/20' : 'bg-slate-500'}`} />
-                          <span className="text-xs sm:text-sm font-semibold text-slate-200">{skill.name}</span>
-                        </div>
-                        <span className="text-[10px] font-medium text-sky-300 px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/20">
-                          {skill.level}
-                        </span>
-                      </div>
-                      {skill.detail && (
-                        <p className="text-[11px] text-slate-400 mt-1 pl-4">
-                          {skill.detail}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <p className="mt-4 pt-3 border-t border-white/5 text-[11px] text-slate-500">
-                Applied in responsive e-commerce web pages & interactive React SPAs.
-              </p>
-            </div>
-          )}
-
-          {/* Backend Category */}
-          {(activeCategory === 'all' || activeCategory === 'backend') && (
-            <div className="glass-panel glass-panel-hover rounded-2xl p-6 border border-white/10 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
-                  <div className="flex items-center space-x-3">
-                    <div className="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
-                      <Server className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-white text-base">Backend</h3>
-                      <span className="text-[11px] text-slate-400">Server & REST APIs</span>
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-mono text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded">
-                    4 items
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-                  {skillsData.backend.map((skill) => (
-                    <div key={skill.name} className="p-3 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-colors">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-2.5">
-                          <span className={`w-2 h-2 rounded-full ${skill.highlight ? 'bg-indigo-400 ring-2 ring-indigo-400/20' : 'bg-slate-500'}`} />
-                          <span className="text-xs sm:text-sm font-semibold text-slate-200">{skill.name}</span>
-                        </div>
-                        <span className="text-[10px] font-medium text-indigo-300 px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/20">
-                          {skill.level}
-                        </span>
-                      </div>
-                      {skill.detail && (
-                        <p className="text-[11px] text-slate-400 mt-1 pl-4">
-                          {skill.detail}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <p className="mt-4 pt-3 border-t border-white/5 text-[11px] text-slate-500">
-                Practiced building Node/Express servers, endpoint routing & CRUD handlers.
-              </p>
-            </div>
-          )}
-
-          {/* Database & Integration */}
-          {(activeCategory === 'all' || activeCategory === 'database') && (
-            <div className="glass-panel glass-panel-hover rounded-2xl p-6 border border-white/10 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
-                  <div className="flex items-center space-x-3">
-                    <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                      <Database className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-white text-base">Database & Integration</h3>
-                      <span className="text-[11px] text-slate-400">Data persistence & HTTP</span>
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">
-                    3 items
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-                  {skillsData.databaseAndIntegration.map((item) => (
-                    <div key={item.name} className="p-3 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-colors">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs sm:text-sm font-semibold text-slate-200">{item.name}</span>
-                        <span className="text-[10px] font-medium text-emerald-300 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
-                          {item.level}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-400 mt-1">
-                        {item.detail || item.note}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <p className="mt-4 pt-3 border-t border-white/5 text-[11px] text-slate-500">
-                MongoDB collections, Mongoose models, and Axios asynchronous workflows.
-              </p>
-            </div>
-          )}
-
-          {/* Tools & Workflow */}
-          {(activeCategory === 'all' || activeCategory === 'tools') && (
-            <div className="glass-panel glass-panel-hover rounded-2xl p-6 border border-white/10 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
-                  <div className="flex items-center space-x-3">
-                    <div className="p-2.5 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-400">
-                      <Wrench className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-white text-base">Tools & Workflow</h3>
-                      <span className="text-[11px] text-slate-400">Engineering ecosystem</span>
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-mono text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded">
-                    4 items
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-                  {skillsData.tools.map((tool) => (
-                    <div key={tool.name} className="p-3 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-colors">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs sm:text-sm font-semibold text-white">{tool.name}</span>
-                        <span className="text-[10px] text-slate-400 bg-slate-900 px-2 py-0.5 rounded">{tool.category}</span>
-                      </div>
-                      <p className="text-[11px] text-slate-400 mt-1">
-                        {tool.detail}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <p className="mt-4 pt-3 border-t border-white/5 text-[11px] text-slate-500">
-                Git version control used during internship & personal projects.
-              </p>
-            </div>
-          )}
-
-          {/* Foundational / Other */}
-          {(activeCategory === 'all' || activeCategory === 'other') && (
-            <div className="glass-panel glass-panel-hover rounded-2xl p-6 border border-white/10 flex flex-col justify-between md:col-span-2 lg:col-span-2">
-              <div>
-                <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
-                  <div className="flex items-center space-x-3">
-                    <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
-                      <Terminal className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-white text-base">Foundational Programming Languages</h3>
-                      <span className="text-[11px] text-slate-400">Academic core fundamentals</span>
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-mono text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded">
-                    2 items
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {skillsData.otherLanguages.map((lang) => (
-                    <div key={lang.name} className="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-colors">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-semibold text-white">{lang.name}</span>
-                        <span className="text-[11px] text-amber-300 font-mono bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
-                          {lang.level}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-400 mt-1.5">
-                        {lang.detail}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <p className="mt-4 pt-3 border-t border-white/5 text-[11px] text-slate-500">
-                Provides a broad multi-language foundation that speeds up grasping new frameworks and backend patterns.
-              </p>
-            </div>
-          )}
-
-        </div>
-
       </div>
     </section>
   );

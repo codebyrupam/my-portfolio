@@ -18,7 +18,7 @@ export default function App() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setShowScrollTop(window.scrollY > 400);
+      setShowScrollTop(window.scrollY > 450);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
@@ -29,19 +29,16 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#080B11] text-slate-100 flex flex-col relative selection:bg-sky-500/20 selection:text-sky-300">
-      {/* Skip to Main Content Link for Keyboard Accessibility (WCAG 2.4.1) */}
-      <a 
-        href="#main-content" 
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-sky-500 focus:text-white focus:rounded-xl focus:shadow-2xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-400 font-medium text-xs"
+    <div className="min-h-screen bg-[#080D18] text-slate-100 flex flex-col relative overflow-x-hidden">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-sky-500 focus:text-slate-950 focus:rounded-lg focus:shadow-lg font-semibold text-xs"
       >
         Skip to main content
       </a>
 
-      {/* Navigation */}
       <Navbar onOpenResume={() => setIsResumeOpen(true)} />
 
-      {/* Main Content Sections */}
       <main id="main-content" className="flex-grow">
         <Hero onOpenResume={() => setIsResumeOpen(true)} />
         <About />
@@ -53,23 +50,21 @@ export default function App() {
         <Contact />
       </main>
 
-      {/* Footer */}
       <Footer />
 
-      {/* Interactive Resume Modal */}
-      <ResumeModal 
-        isOpen={isResumeOpen} 
-        onClose={() => setIsResumeOpen(false)} 
+      <ResumeModal
+        isOpen={isResumeOpen}
+        onClose={() => setIsResumeOpen(false)}
       />
 
-      {/* Floating Back to Top Button */}
       {showScrollTop && (
         <button
+          type="button"
           onClick={scrollToTop}
           aria-label="Scroll back to top"
-          className="fixed bottom-6 right-6 z-40 p-3 rounded-full bg-slate-900/90 text-sky-400 border border-slate-700 shadow-2xl hover:bg-slate-800 hover:text-white transition-all transform hover:scale-110 active:scale-95 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:outline-none"
+          className="fixed bottom-5 right-5 z-40 p-2.5 rounded-lg bg-[#0E1525]/95 text-sky-400 border border-slate-700/80 shadow-lg hover:bg-slate-800 hover:text-white transition-colors"
         >
-          <ArrowUp className="w-5 h-5" />
+          <ArrowUp className="w-4 h-4" />
         </button>
       )}
     </div>
